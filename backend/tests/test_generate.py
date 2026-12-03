@@ -149,8 +149,9 @@ def test_research_call_sets_tool_cap_and_timeout(app, client, generate_body):
     fake = use_gemini(app, VALID)
     client.post(URL, json=generate_body, headers=auth_header())
     config = fake.research_calls[0].config
-    assert config.tools == [app.state.itinerary_generator.search_travel_info]
-    assert config.automatic_function_calling.maximum_remote_calls == 3
+    assert len(config.tools) == 1
+    assert config.tools[0].__name__ == "search_travel_info"
+    assert config.automatic_function_calling.maximum_remote_calls == 4
     assert config.http_options.timeout == get_settings().gemini_timeout_ms
     assert config.response_json_schema is None
 
@@ -280,13 +281,14 @@ class TestToolPhase:
         ]
 
     def test_cap_stops_searching_and_the_final_call_still_answers(self):
-        replies = [self._tool_request() for _ in range(3)] + [self._text(VALID)]
+        replies = [self._tool_request() for _ in range(4)] + [self._text(VALID)]
         result, model, tavily = self._generate(replies)
 
         assert result.itinerary[0].activities == ["Tram 28"]
         assert tavily.get_search_context.call_count == 3
-        # Three research calls at the cap, then exactly one final answer.
-        assert model.call_count == 4
+        # Four research calls at the cap, the 4th tool call is left unrun, then
+        # exactly one final answer.
+        assert model.call_count == 5
         final = model.call_args
         assert final.kwargs["config"].tools is None
         assert final.kwargs["config"].response_mime_type == "application/json"

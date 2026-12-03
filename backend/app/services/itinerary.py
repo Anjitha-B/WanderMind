@@ -12,6 +12,7 @@ not reliably accepted together:
 
 import json
 import logging
+from collections.abc import Callable
 from typing import Any
 
 from fastapi import HTTPException
@@ -147,15 +148,33 @@ class ItineraryGenerator:
             logger.exception("tavily_search_failed")
             return SEARCH_FAILED_MESSAGE
 
+    def _search_tool(self) -> Callable[[str], str]:
+        """search_travel_info as a plain function, for use as a Gemini tool.
+
+        google-genai 3.x deep-copies the request config. Functions are copied by
+        reference, but a bound method would copy this generator and its clients,
+        whose thread locks cannot be copied.
+        """
+
+        def search_travel_info(query: str) -> str:
+            """
+            Searches the live web for real-time travel information, such as opening
+            hours, local events, popular venues, or destination verifications.
+            """
+            return self.search_travel_info(query)
+
+        return search_travel_info
+
     def _http_options(self) -> types.HttpOptions:
         return types.HttpOptions(timeout=self._settings.gemini_timeout_ms)
 
     def _research_config(self) -> types.GenerateContentConfig:
         return types.GenerateContentConfig(
             system_instruction=RESEARCH_INSTRUCTION,
-            tools=[self.search_travel_info],
+            tools=[self._search_tool()],
             automatic_function_calling=types.AutomaticFunctionCallingConfig(
-                maximum_remote_calls=self._settings.gemini_max_remote_calls
+                # The searches, plus the request that receives the last result.
+                maximum_remote_calls=self._settings.gemini_max_remote_calls + 1
             ),
             http_options=self._http_options(),
         )
