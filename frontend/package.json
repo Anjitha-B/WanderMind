@@ -57,5 +57,11 @@
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   },
+  "overrides": {
+    "@supabase/auth-ui-react": {
+      "react": "$react",
+      "react-dom": "$react-dom"
+    }
+  },
   "private": true
 }
