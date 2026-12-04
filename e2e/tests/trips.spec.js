@@ -156,7 +156,7 @@ test('trip lifecycle, logout, and isolation between two accounts', async ({ brow
 
   await test.step('changing the dates after generating does not change what is saved', async () => {
     // Pick the 10th to the 12th of next month in the calendar.
-    await pageA.getByText('📅').click();
+    await pageA.getByRole('button', { name: 'Choose dates' }).click();
     await pageA.locator('.rdrNextButton').click();
     const days = pageA.locator('.rdrDay:not(.rdrDayPassive) .rdrDayNumber');
     await days.getByText('10', { exact: true }).click();
@@ -168,7 +168,7 @@ test('trip lifecycle, logout, and isolation between two accounts', async ({ brow
     next.setDate(1);
     next.setMonth(next.getMonth() + 1);
     const month = next.toLocaleString('en-US', { month: 'short' });
-    await expect(pageA.getByText(`📅 ${month} 10, ${next.getFullYear()} – ${month} 12, ${next.getFullYear()}`)).toBeVisible();
+    await expect(pageA.getByRole('button', { name: `Choose dates: ${month} 10, ${next.getFullYear()} – ${month} 12, ${next.getFullYear()}` })).toBeVisible();
     const note = pageA.getByRole('note');
     await expect(note).toContainText('The form has changed since this itinerary was generated');
     await expect(note).toContainText('Lisbon');
@@ -199,7 +199,7 @@ test('trip lifecycle, logout, and isolation between two accounts', async ({ brow
 
   await test.step('edit it, and the edit survives a reload', async () => {
     await pageA.goto('/trips');
-    await pageA.getByText('📍 Lisbon').click();
+    await pageA.getByRole('button', { name: /Lisbon/ }).click();
     // The saved trip shows the original dates, not the ones picked afterwards.
     await expect(pageA.getByText(`Dates: ${generatedDay} to ${generatedDay}`)).toBeVisible();
     await pageA.getByRole('button', { name: /Edit Trip/ }).click();
@@ -208,7 +208,7 @@ test('trip lifecycle, logout, and isolation between two accounts', async ({ brow
     await expect(pageA.getByRole('status')).toContainText('updated successfully');
 
     await pageA.reload();
-    await pageA.getByText('📍 Lisbon').click();
+    await pageA.getByRole('button', { name: /Lisbon/ }).click();
     await expect(pageA.getByText('Pastéis de Belém')).toBeVisible();
   });
 
@@ -219,7 +219,7 @@ test('trip lifecycle, logout, and isolation between two accounts', async ({ brow
 
     await pageB.goto('/trips');
     await expect(pageB.getByText("You haven't saved any itineraries yet.")).toBeVisible();
-    await expect(pageB.getByText('📍 Lisbon')).toHaveCount(0);
+    await expect(pageB.getByRole('button', { name: /Lisbon/ })).toHaveCount(0);
 
     // Straight to the API with B's own token and A's trip id.
     const statuses = await pageB.evaluate(
@@ -240,13 +240,13 @@ test('trip lifecycle, logout, and isolation between two accounts', async ({ brow
     await contextB.close();
 
     await pageA.reload();
-    await pageA.getByText('📍 Lisbon').click();
+    await pageA.getByRole('button', { name: /Lisbon/ }).click();
     await expect(pageA.getByText('Pastéis de Belém')).toBeVisible();
   });
 
   await test.step('delete it', async () => {
     // Step one only asks: the trip is still there and nothing was sent.
-    await pageA.getByRole('button', { name: '🗑️ Delete' }).click();
+    await pageA.getByRole('button', { name: 'Delete', exact: true }).click();
     await expect(pageA.getByRole('button', { name: 'Confirm delete' })).toBeVisible();
     await pageA.getByRole('button', { name: 'Cancel' }).click();
     await expect(pageA.getByRole('button', { name: 'Confirm delete' })).toHaveCount(0);
@@ -254,7 +254,7 @@ test('trip lifecycle, logout, and isolation between two accounts', async ({ brow
     expect(requestsA.filter((request) => request.method === 'DELETE')).toHaveLength(0);
 
     // Step two deletes.
-    await pageA.getByRole('button', { name: '🗑️ Delete' }).click();
+    await pageA.getByRole('button', { name: 'Delete', exact: true }).click();
     await pageA.getByRole('button', { name: 'Confirm delete' }).click();
     await expect(pageA.getByRole('status')).toContainText('removed');
     await expect(pageA.getByText("You haven't saved any itineraries yet.")).toBeVisible();

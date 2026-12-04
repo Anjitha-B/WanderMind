@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { format } from 'date-fns';
+import { Calendar, Map as MapIcon, MapPin, Pencil, Save, Trash2, X } from 'lucide-react';
 import AppLayout from '../components/AppLayout';
 import StatusMessage from '../components/StatusMessage';
 import type { DayPlan, Status, Trip, TripList, TripUpdate } from '../types/models';
@@ -156,20 +157,28 @@ export default function MyTrips() {
             {/* Sidebar list */}
             <div className="lg:col-span-1 space-y-4">
               {trips.map((trip) => (
-                <div
+                <button
+                  type="button"
                   key={trip.id}
                   onClick={() => selectTrip(trip)}
-                  className={`p-4 bg-surface rounded-card border cursor-pointer transition shadow-soft hover:shadow-card ${
+                  aria-pressed={selectedTrip?.id === trip.id}
+                  className={`block w-full text-left p-4 bg-surface rounded-card border cursor-pointer transition shadow-soft hover:shadow-card ${
                     selectedTrip?.id === trip.id ? 'border-brand ring-1 ring-brand' : 'border-line'
                   }`}
                 >
-                  <h3 className="font-bold text-lg text-brand truncate">📍 {trip.destination}</h3>
-                  <p className="text-xs text-ink-muted mt-1">
-                    🗓️ {format(new Date(trip.start_date), 'MMM d')} –{' '}
-                    {format(new Date(trip.end_date), 'MMM d, yyyy')}
-                  </p>
+                  <span className="flex items-center gap-1.5 font-bold text-lg text-brand">
+                    <MapPin className="size-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{trip.destination}</span>
+                  </span>
+                  <span className="flex items-center gap-1.5 text-xs text-ink-muted mt-1">
+                    <Calendar className="size-4 shrink-0" aria-hidden="true" />
+                    <span>
+                      {format(new Date(trip.start_date), 'MMM d')} –{' '}
+                      {format(new Date(trip.end_date), 'MMM d, yyyy')}
+                    </span>
+                  </span>
                   {trip.interests && trip.interests.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mt-3">
+                    <span className="flex flex-wrap gap-1 mt-3">
                       {trip.interests.slice(0, 3).map((interest, index) => (
                         <span
                           key={index}
@@ -178,9 +187,9 @@ export default function MyTrips() {
                           {interest}
                         </span>
                       ))}
-                    </div>
+                    </span>
                   )}
-                </div>
+                </button>
               ))}
             </div>
 
@@ -207,7 +216,14 @@ export default function MyTrips() {
                             disabled={isSavingEdit}
                             className="btn btn-sm btn-primary"
                           >
-                            {isSavingEdit ? 'Saving...' : '💾 Save Changes'}
+                            {isSavingEdit ? (
+                              'Saving...'
+                            ) : (
+                              <>
+                                <Save className="size-4 shrink-0" aria-hidden="true" />
+                                Save Changes
+                              </>
+                            )}
                           </button>
                           <button
                             onClick={cancelEditing}
@@ -237,7 +253,8 @@ export default function MyTrips() {
                       ) : (
                         <>
                           <button onClick={startEditing} className="btn btn-sm btn-secondary">
-                            ✏️ Edit Trip
+                            <Pencil className="size-4 shrink-0" aria-hidden="true" />
+                            Edit Trip
                           </button>
                           <button
                             onClick={() => {
@@ -246,7 +263,8 @@ export default function MyTrips() {
                             }}
                             className="btn btn-sm btn-danger-outline"
                           >
-                            🗑️ Delete
+                            <Trash2 className="size-4 shrink-0" aria-hidden="true" />
+                            Delete
                           </button>
                         </>
                       )}
@@ -289,9 +307,10 @@ export default function MyTrips() {
                                     )
                                   }
                                   title="Remove Activity"
+                                  aria-label="Remove activity"
                                   className="btn btn-sm btn-danger-outline"
                                 >
-                                  ✕
+                                  <X className="size-4 shrink-0" aria-hidden="true" />
                                 </button>
                               </div>
                             ))}
@@ -319,7 +338,7 @@ export default function MyTrips() {
                 </div>
               ) : (
                 <div className="min-h-[40vh] flex flex-col items-center justify-center bg-surface rounded-card border border-dashed border-line-strong p-8 text-center text-ink-muted">
-                  <span>🗺️</span>
+                  <MapIcon className="size-8 shrink-0" aria-hidden="true" />
                   <p className="text-sm mt-2">
                     Select an itinerary from the sidebar to view or edit full daily details.
                   </p>

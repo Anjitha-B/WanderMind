@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import Image from 'next/image';
+import { Info } from 'lucide-react';
 import AppLayout from '../components/AppLayout';
 import StatusMessage from '../components/StatusMessage';
 import type { ProfileFields, Status } from '../types/models';
@@ -327,9 +328,12 @@ export default function Profile() {
                   placeholder="e.g., Vegetarian diet only, slow travel pacing, focused on cultural landmarks and historical museums, budget backpacker style."
                   className="field mt-1 resize-none"
                 />
-                <p className="text-ink-muted text-xs mt-1">
-                  💡 These configurations will automatically guide the background agents when
-                  formulating upcoming custom itineraries.
+                <p className="flex items-start gap-1.5 text-ink-muted text-xs mt-1">
+                  <Info className="size-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    These configurations will automatically guide the background agents when
+                    formulating upcoming custom itineraries.
+                  </span>
                 </p>
               </div>
 

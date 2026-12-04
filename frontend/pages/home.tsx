@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DateRange, type Range } from 'react-date-range';
 import { format } from 'date-fns';
+import { CalendarDays } from 'lucide-react';
 import AppLayout from '../components/AppLayout';
 import StatusMessage from '../components/StatusMessage';
 import type { ItineraryResponse, Status, Trip } from '../types/models';
@@ -106,12 +107,16 @@ export default function Home() {
 
           <div className="relative">
             <span className="field-label">Dates</span>
-            <div
-              className="field cursor-pointer flex items-center hover:border-brand whitespace-nowrap overflow-hidden"
+            <button
+              type="button"
+              aria-label={`Choose dates: ${displayDates}`}
+              aria-expanded={openCalendar}
+              className="field cursor-pointer flex items-center gap-2 text-left hover:border-brand whitespace-nowrap overflow-hidden"
               onClick={() => setOpenCalendar((open) => !open)}
             >
-              <span className="truncate">📅 {displayDates}</span>
-            </div>
+              <CalendarDays className="size-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">{displayDates}</span>
+            </button>
 
             {openCalendar && (
               <div className="absolute left-0 top-full z-50 mt-2 overflow-hidden rounded-card border border-line bg-surface shadow-popover max-w-[calc(100vw-2rem)] overflow-x-auto">
