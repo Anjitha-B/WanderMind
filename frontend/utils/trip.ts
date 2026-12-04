@@ -57,6 +57,15 @@ export function sameRequest(a: GenerateRequest, b: GenerateRequest): boolean {
   );
 }
 
+/**
+ * "Apr 10 – Apr 12, 2027" for a saved trip's YYYY-MM-DD dates. parseISO reads
+ * them as local calendar days; new Date('2027-04-10') would read UTC midnight
+ * and show the day before anywhere west of UTC.
+ */
+export function formatTripDates(startDate: string, endDate: string): string {
+  return `${format(parseISO(startDate), 'MMM d')} – ${format(parseISO(endDate), 'MMM d, yyyy')}`;
+}
+
 /** "Mar 01, 2027 – Mar 03, 2027" for the dates of a request. */
 export function describeDates(request: Pick<GenerateRequest, 'start_date' | 'end_date'>): string {
   // parseISO reads a date-only string as local time, so the day never shifts.

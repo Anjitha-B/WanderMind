@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import { Info } from 'lucide-react';
+import { parseISO } from 'date-fns';
+import AppLayout from '../components/AppLayout';
 import StatusMessage from '../components/StatusMessage';
 import type { ProfileFields, Status } from '../types/models';
 import { PROFILE_COLUMNS } from '../types/models';
@@ -13,7 +15,8 @@ const MAX_AGE_YEARS = 120;
 /** The message to show for a date of birth, or null when it is acceptable. */
 function dateOfBirthError(dateOfBirth: string): string | null {
   if (!dateOfBirth) return null;
-  const chosen = new Date(dateOfBirth);
+  // parseISO reads YYYY-MM-DD as a local day; new Date() would read UTC midnight.
+  const chosen = parseISO(dateOfBirth);
   const today = new Date();
   if (chosen > today) return 'Date of birth cannot be a future calendar date.';
 
@@ -136,11 +139,11 @@ export default function Profile() {
 
   if (loading) {
     return (
-      <div className="min-h-screen w-full flex items-center justify-center bg-slate-50">
-        <p role="status" className="text-slate-500 animate-pulse font-medium">
+      <AppLayout>
+        <p role="status" className="py-20 text-center text-ink-muted animate-pulse font-medium">
           Loading your profile environment...
         </p>
-      </div>
+      </AppLayout>
     );
   }
 
@@ -153,10 +156,10 @@ export default function Profile() {
     : '';
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6 md:p-12">
-      <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+    <AppLayout>
+      <div className="card max-w-2xl mx-auto overflow-hidden">
         {/* Profile Top Banner Styling */}
-        <div className="h-32 bg-[#652C15] w-full" />
+        <div className="h-32 bg-brand w-full" />
 
         <div className="p-8 relative">
           {/* Circular Profile Avatar Overlay placement */}
@@ -166,13 +169,13 @@ export default function Profile() {
               alt="Traveler Avatar"
               width={96}
               height={96}
-              className="w-24 h-24 rounded-full border-4 border-white object-cover shadow-md"
+              className="w-24 h-24 rounded-full border-4 border-surface object-cover shadow-card"
             />
           </div>
 
           <div className="pt-12">
-            <h1 className="text-2xl font-bold text-slate-800">Traveler Profile</h1>
-            <p className="text-sm text-slate-400 mb-6">
+            <h1 className="text-2xl font-bold text-brand">Traveler Profile</h1>
+            <p className="text-sm text-ink-muted mb-6">
               Manage your core travel constraints and defaults
             </p>
 
@@ -182,55 +185,71 @@ export default function Profile() {
               {/* Account Meta Columns (Read Only Sync with internal System) */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                  <label
+                    htmlFor="account-email"
+                    className="block text-xs font-semibold text-ink-muted uppercase tracking-wider"
+                  >
                     Account Email
                   </label>
                   <input
+                    id="account-email"
                     type="text"
                     disabled
                     value={user?.email || ''}
-                    className="w-full mt-1 p-2.5 bg-slate-100 text-slate-500 rounded-xl text-sm border-none outline-none cursor-not-allowed"
+                    className="w-full mt-1 p-2.5 bg-sunken text-ink-muted rounded-control text-sm border border-line outline-none cursor-not-allowed"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                  <label
+                    htmlFor="join-date"
+                    className="block text-xs font-semibold text-ink-muted uppercase tracking-wider"
+                  >
                     Join Date (System Record)
                   </label>
                   <input
+                    id="join-date"
                     type="text"
                     disabled
                     value={joinDate}
-                    className="w-full mt-1 p-2.5 bg-slate-100 text-slate-500 rounded-xl text-sm border-none outline-none cursor-not-allowed"
+                    className="w-full mt-1 p-2.5 bg-sunken text-ink-muted rounded-control text-sm border border-line outline-none cursor-not-allowed"
                   />
                 </div>
               </div>
 
-              <hr className="border-slate-100 my-4" />
+              <hr className="border-line my-4" />
 
               {/* Editable Name Inputs Area */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  <label
+                    htmlFor="first-name"
+                    className="block text-xs font-semibold text-ink-muted uppercase tracking-wider"
+                  >
                     First Name
                   </label>
                   <input
+                    id="first-name"
                     type="text"
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                     placeholder="First name"
-                    className="w-full mt-1 p-2.5 bg-white text-slate-700 rounded-xl text-sm border border-slate-200 focus:border-[#652C15] focus:ring-1 focus:ring-[#652C15] outline-none transition"
+                    className="field mt-1"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  <label
+                    htmlFor="last-name"
+                    className="block text-xs font-semibold text-ink-muted uppercase tracking-wider"
+                  >
                     Last Name
                   </label>
                   <input
+                    id="last-name"
                     type="text"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
                     placeholder="Last name"
-                    className="w-full mt-1 p-2.5 bg-white text-slate-700 rounded-xl text-sm border border-slate-200 focus:border-[#652C15] focus:ring-1 focus:ring-[#652C15] outline-none transition"
+                    className="field mt-1"
                   />
                 </div>
               </div>
@@ -238,40 +257,52 @@ export default function Profile() {
               {/* Home Country & Date of Birth Row */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  <label
+                    htmlFor="home-country"
+                    className="block text-xs font-semibold text-ink-muted uppercase tracking-wider"
+                  >
                     Home Country
                   </label>
                   <input
+                    id="home-country"
                     type="text"
                     value={homeCountry}
                     onChange={(e) => setHomeCountry(e.target.value)}
                     placeholder="e.g. United States, India"
-                    className="w-full mt-1 p-2.5 bg-white text-slate-700 rounded-xl text-sm border border-slate-200 focus:border-[#652C15] focus:ring-1 focus:ring-[#652C15] outline-none transition"
+                    className="field mt-1"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  <label
+                    htmlFor="date-of-birth"
+                    className="block text-xs font-semibold text-ink-muted uppercase tracking-wider"
+                  >
                     Date of Birth
                   </label>
                   <input
+                    id="date-of-birth"
                     type="date"
                     value={dateOfBirth}
                     onChange={(e) => setDateOfBirth(e.target.value)}
-                    className="w-full mt-1 p-2.5 bg-white text-slate-700 rounded-xl text-sm border border-slate-200 focus:border-[#652C15] focus:ring-1 focus:ring-[#652C15] outline-none transition cursor-pointer"
+                    className="field mt-1 cursor-pointer"
                   />
                 </div>
               </div>
 
               {/* Preferred Currency Selector */}
               <div>
-                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <label
+                  htmlFor="preferred-currency"
+                  className="block text-xs font-semibold text-ink-muted uppercase tracking-wider"
+                >
                   Preferred Currency
                 </label>
                 <select
+                  id="preferred-currency"
                   value={preferredCurrency}
                   onChange={(e) => setPreferredCurrency(e.target.value)}
-                  className="w-full mt-1 p-2.5 bg-white text-slate-700 rounded-xl text-sm border border-slate-200 focus:border-[#652C15] focus:ring-1 focus:ring-[#652C15] outline-none transition cursor-pointer"
+                  className="field mt-1 cursor-pointer"
                 >
                   <option value="USD">USD ($) - US Dollar</option>
                   <option value="EUR">EUR (€) - Euro</option>
@@ -285,36 +316,32 @@ export default function Profile() {
 
               {/* Preferences Configuration Box - Fuel for your future Agents! */}
               <div>
-                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <label
+                  htmlFor="preferences"
+                  className="block text-xs font-semibold text-ink-muted uppercase tracking-wider"
+                >
                   Travel Preferences &amp; Dietary Restraints
                 </label>
                 <textarea
+                  id="preferences"
                   rows={3}
                   value={preferences}
                   onChange={(e) => setPreferences(e.target.value)}
                   placeholder="e.g., Vegetarian diet only, slow travel pacing, focused on cultural landmarks and historical museums, budget backpacker style."
-                  className="w-full mt-1 p-2.5 bg-white text-slate-700 rounded-xl text-sm border border-slate-200 focus:border-[#652C15] focus:ring-1 focus:ring-[#652C15] outline-none transition resize-none"
+                  className="field mt-1 resize-none"
                 />
-                <p className="text-slate-400 text-[11px] mt-1">
-                  💡 These configurations will automatically guide the background agents when
-                  formulating upcoming custom itineraries.
+                <p className="flex items-start gap-1.5 text-ink-muted text-xs mt-1">
+                  <Info className="size-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    These configurations will automatically guide the background agents when
+                    formulating upcoming custom itineraries.
+                  </span>
                 </p>
               </div>
 
               {/* Navigation Elements Bar Footer Section */}
-              <div className="mt-8 pt-6 border-t border-slate-100 flex justify-between items-center">
-                <Link
-                  href="/home"
-                  className="px-5 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition font-medium text-sm"
-                >
-                  ← Back to Planner
-                </Link>
-
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="px-6 py-2 rounded-xl bg-[#652C15] text-white font-medium text-sm hover:bg-[#4a1f0e] disabled:bg-slate-300 transition duration-200 shadow-md"
-                >
+              <div className="mt-8 pt-6 border-t border-line flex justify-end items-center">
+                <button type="submit" disabled={saving} className="btn btn-primary px-6">
                   {saving ? 'Saving...' : 'Save Settings'}
                 </button>
               </div>
@@ -322,6 +349,6 @@ export default function Profile() {
           </div>
         </div>
       </div>
-    </div>
+    </AppLayout>
   );
 }

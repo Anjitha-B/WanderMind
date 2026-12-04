@@ -23,7 +23,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "generate:api": "node scripts/generate-api-types.mjs",
-    "check:api": "node scripts/generate-api-types.mjs --check"
+    "check:api": "node scripts/generate-api-types.mjs --check",
+    "check:colors": "node scripts/check-colors.mjs"
   },
   "dependencies": {
     "@supabase/auth-ui-react": "^0.4.7",
@@ -31,6 +32,7 @@
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.106.2",
     "date-fns": "^4.4.0",
+    "lucide-react": "^1.87.0",
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-date-range": "^2.0.1",

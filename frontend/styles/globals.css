@@ -1,1 +1,179 @@
 @import 'tailwindcss';
+
+/*
+ * WanderMind design tokens. These are the only colors, radii and shadows the app
+ * uses; Tailwind's default palette, radii and shadows are switched off so a
+ * default palette or shadow class generates nothing. scripts/check-colors.mjs
+ * fails CI if a hardcoded color appears anywhere outside this block.
+ *
+ * Every text color passes WCAG AA (4.5:1) on the backgrounds it is used on;
+ * line-strong passes 3:1 against white for input borders.
+ *
+ * `static` keeps every variable on :root even when no class uses it, because
+ * the date picker and the Supabase login form read them through var().
+ */
+@theme static {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Main brown from the logo: primary buttons, headings, links, the selected trip. */
+  --color-brand: #5f2e1b;
+  --color-brand-hover: #4a2315;
+  --color-on-brand: #ffffff;
+
+  /* Logo gold for accents; soft gold with dark gold text for pills and notes. */
+  --color-gold: #efcd87;
+  --color-gold-soft: #faf0d2;
+  --color-gold-ink: #7a5410;
+
+  /* Surfaces. */
+  --color-canvas: #fbf8f3;
+  --color-surface: #ffffff;
+  --color-sunken: #f3ede4;
+
+  /* Text. */
+  --color-ink: #2b1f18;
+  --color-ink-muted: #6b5b50;
+  --color-ink-subtle: #7a695d;
+
+  /* Borders. */
+  --color-line: #e8dfd2;
+  --color-line-strong: #9c8670;
+
+  /* Status. */
+  --color-danger: #b3412f;
+  --color-danger-hover: #973525;
+  --color-danger-soft: #fbece8;
+  --color-success: #356b42;
+  --color-success-soft: #e9f3eb;
+
+  /* One roundness scale: controls (inputs, buttons), cards, pills (rounded-full). */
+  --radius-*: initial;
+  --radius-control: 0.5rem;
+  --radius-card: 0.875rem;
+
+  /* Soft, warm shadows tinted with the brand brown. */
+  --shadow-*: initial;
+  --shadow-soft: 0 1px 2px rgb(95 46 27 / 0.06), 0 1px 3px rgb(95 46 27 / 0.05);
+  --shadow-card: 0 2px 4px rgb(95 46 27 / 0.05), 0 6px 16px rgb(95 46 27 / 0.07);
+  --shadow-popover: 0 8px 16px rgb(95 46 27 / 0.08), 0 18px 40px rgb(95 46 27 / 0.12);
+}
+
+/* Fonts are loaded with next/font in pages/_app.tsx, which defines these variables. */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-wordmark: var(--font-tinos), 'Times New Roman', serif;
+}
+
+@layer base {
+  /* Tailwind v4 borders default to currentColor; use the token instead. */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-line);
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  ::placeholder {
+    color: var(--color-ink-subtle);
+    opacity: 1;
+  }
+}
+
+/* Shared component classes so every page draws controls the same way. */
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-control px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5;
+  }
+  .btn-primary {
+    @apply bg-brand text-on-brand shadow-soft not-disabled:hover:bg-brand-hover;
+  }
+  .btn-secondary {
+    @apply border border-line-strong bg-surface text-ink not-disabled:hover:bg-canvas;
+  }
+  .btn-danger {
+    @apply bg-danger text-on-brand not-disabled:hover:bg-danger-hover;
+  }
+  .btn-danger-outline {
+    @apply border border-danger bg-surface text-danger not-disabled:hover:bg-danger-soft;
+  }
+  .field {
+    @apply w-full rounded-control border border-line-strong bg-surface px-3 py-2.5 text-sm text-ink transition-colors focus:border-brand focus:outline-2 focus:outline-offset-2 focus:outline-brand;
+  }
+  .field-label {
+    @apply mb-1 block text-sm font-medium text-ink;
+  }
+  .card {
+    @apply rounded-card border border-line bg-surface shadow-card;
+  }
+}
+
+/* react-date-range: match the app's colors, corners and font. Scoped under the
+   wrapper so these beat the library stylesheet, which loads after this one. */
+.rdrCalendarWrapper.rdrDateRangeWrapper {
+  font-family: inherit;
+  color: var(--color-ink);
+  background: var(--color-surface);
+}
+.rdrCalendarWrapper .rdrDateDisplayWrapper {
+  background-color: var(--color-canvas);
+}
+.rdrCalendarWrapper .rdrDateDisplayItem {
+  border-radius: var(--radius-control);
+  box-shadow: none;
+  border: 1px solid var(--color-line-strong);
+}
+.rdrCalendarWrapper .rdrDateDisplayItem input {
+  color: var(--color-ink);
+}
+.rdrCalendarWrapper .rdrDateDisplayItemActive {
+  border-color: var(--color-brand);
+}
+.rdrCalendarWrapper .rdrMonthAndYearPickers select {
+  color: var(--color-ink);
+}
+.rdrCalendarWrapper .rdrMonthAndYearPickers select:hover,
+.rdrCalendarWrapper .rdrNextPrevButton,
+.rdrCalendarWrapper .rdrNextPrevButton:hover {
+  background-color: var(--color-canvas);
+}
+.rdrCalendarWrapper .rdrNextPrevButton {
+  border-radius: var(--radius-control);
+}
+.rdrCalendarWrapper .rdrPprevButton i {
+  border-color: transparent var(--color-ink-muted) transparent transparent;
+}
+.rdrCalendarWrapper .rdrNextButton i {
+  border-color: transparent transparent transparent var(--color-ink-muted);
+}
+.rdrCalendarWrapper .rdrWeekDay {
+  color: var(--color-ink-muted);
+}
+.rdrCalendarWrapper .rdrDayNumber span {
+  color: var(--color-ink);
+}
+.rdrCalendarWrapper .rdrDayPassive .rdrDayNumber span,
+.rdrCalendarWrapper .rdrDayDisabled .rdrDayNumber span {
+  color: var(--color-ink-subtle);
+}
+.rdrCalendarWrapper .rdrDayDisabled {
+  background-color: var(--color-canvas);
+}
+.rdrCalendarWrapper .rdrDayToday .rdrDayNumber span:after {
+  background: var(--color-brand);
+}
+.rdrCalendarWrapper .rdrDayStartPreview,
+.rdrCalendarWrapper .rdrDayInPreview,
+.rdrCalendarWrapper .rdrDayEndPreview {
+  border-color: var(--color-brand);
+}
