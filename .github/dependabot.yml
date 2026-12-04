@@ -1,10 +1,12 @@
 version: 2
 
-# Weekly. Minor and patch updates are grouped into one PR per entry;
-# major updates are left ungrouped, so each arrives as its own PR.
+# PAUSED: open-pull-requests-limit: 0 stops version-update PRs.
+# Security updates are controlled separately in repo Settings and still run.
+# To resume, delete the open-pull-requests-limit lines.
 updates:
   - package-ecosystem: uv
     directory: /backend
+    open-pull-requests-limit: 0
     schedule:
       interval: weekly
     groups:
@@ -13,6 +15,7 @@ updates:
 
   - package-ecosystem: npm
     directory: /frontend
+    open-pull-requests-limit: 0
     schedule:
       interval: weekly
     groups:
@@ -31,6 +34,7 @@ updates:
 
   - package-ecosystem: npm
     directory: /e2e
+    open-pull-requests-limit: 0
     schedule:
       interval: weekly
     groups:
@@ -39,6 +43,7 @@ updates:
 
   - package-ecosystem: github-actions
     directory: /
+    open-pull-requests-limit: 0
     schedule:
       interval: weekly
     groups:
