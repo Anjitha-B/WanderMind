@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { format } from 'date-fns';
+import AppLayout from '../components/AppLayout';
 import StatusMessage from '../components/StatusMessage';
 import type { DayPlan, Status, Trip, TripList, TripUpdate } from '../types/models';
 import { apiFetch, errorMessage } from '../utils/api';
@@ -36,6 +37,11 @@ export default function MyTrips() {
       .then((data) => {
         if (!active) return;
         setTrips(data.trips);
+        // Keep the selected trip, with its saved data, or show the first one so the
+        // detail panel is never empty.
+        setSelectedTrip(
+          (current) => data.trips.find((trip) => trip.id === current?.id) ?? data.trips[0] ?? null,
+        );
         setLoadError(null);
       })
       .catch((error: unknown) => {
@@ -115,26 +121,21 @@ export default function MyTrips() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <p role="status" className="text-lg font-medium text-[#652C15]">
+      <AppLayout>
+        <p role="status" className="py-20 text-center text-lg font-medium text-[#652C15]">
           Loading your travel log...
         </p>
-      </div>
+      </AppLayout>
     );
   }
 
   const shownItinerary = isEditing ? editedItinerary : (selectedTrip?.itinerary_data ?? []);
 
   return (
-    <div className="min-h-screen bg-slate-50 py-10 px-6 sm:px-10">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex justify-between items-center mb-8 border-b border-amber-100 pb-4">
-          <div>
-            <Link href="/home" className="text-sm text-amber-800 hover:underline">
-              ← Back to Generator
-            </Link>
-            <h1 className="text-3xl font-bold text-[#652C15] font-sans mt-1">My Saved Journeys</h1>
-          </div>
+    <AppLayout>
+      <div>
+        <div className="flex flex-wrap justify-between items-center gap-4 mb-8 border-b border-amber-100 pb-4">
+          <h1 className="text-3xl font-bold text-[#652C15] font-sans">My Saved Journeys</h1>
           <span className="bg-amber-100 text-amber-900 text-xs font-semibold px-3 py-1 rounded-full">
             {trips.length} {trips.length === 1 ? 'Trip' : 'Trips'} Logged
           </span>
@@ -154,9 +155,9 @@ export default function MyTrips() {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
             {/* Sidebar list */}
-            <div className="lg:col-span-1 space-y-4 overflow-y-auto max-h-[75vh] pr-2">
+            <div className="lg:col-span-1 space-y-4">
               {trips.map((trip) => (
                 <div
                   key={trip.id}
@@ -193,8 +194,8 @@ export default function MyTrips() {
             {/* Trip details: view or edit */}
             <div className="lg:col-span-2">
               {selectedTrip ? (
-                <div className="bg-white p-6 rounded-2xl border border-amber-100 shadow-sm sticky top-6 max-h-[80vh] overflow-y-auto">
-                  <div className="flex justify-between items-start mb-4 gap-4">
+                <div className="bg-white p-6 rounded-2xl border border-amber-100 shadow-sm">
+                  <div className="flex flex-wrap justify-between items-start mb-4 gap-4">
                     <div>
                       <h2 className="text-2xl font-bold text-[#652C15] font-sans">
                         Adventure in {selectedTrip.destination}
@@ -327,7 +328,7 @@ export default function MyTrips() {
                   </div>
                 </div>
               ) : (
-                <div className="h-full min-h-[40vh] flex flex-col items-center justify-center bg-amber-50/40 rounded-2xl border border-dashed border-amber-200 p-8 text-center text-gray-400">
+                <div className="min-h-[40vh] flex flex-col items-center justify-center bg-amber-50/40 rounded-2xl border border-dashed border-amber-200 p-8 text-center text-gray-400">
                   <span>🗺️</span>
                   <p className="text-sm mt-2">
                     Select an itinerary from the sidebar to view or edit full daily details.
@@ -338,6 +339,6 @@ export default function MyTrips() {
           </div>
         )}
       </div>
-    </div>
+    </AppLayout>
   );
 }
