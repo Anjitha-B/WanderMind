@@ -23,7 +23,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "generate:api": "node scripts/generate-api-types.mjs",
-    "check:api": "node scripts/generate-api-types.mjs --check"
+    "check:api": "node scripts/generate-api-types.mjs --check",
+    "check:colors": "node scripts/check-colors.mjs"
   },
   "dependencies": {
     "@supabase/auth-ui-react": "^0.4.7",

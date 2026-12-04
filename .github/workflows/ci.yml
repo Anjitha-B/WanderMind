@@ -106,6 +106,9 @@ jobs:
       - name: Format
         run: npm run format:check
 
+      - name: Design tokens only (no hardcoded colors)
+        run: npm run check:colors
+
       - name: Unit tests
         run: npm test
 

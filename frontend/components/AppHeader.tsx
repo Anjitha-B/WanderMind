@@ -54,12 +54,12 @@ export default function AppHeader() {
   };
 
   return (
-    <header className="w-full bg-white border-b border-slate-200">
+    <header className="w-full bg-surface border-b border-line shadow-soft">
       <div className={`${PAGE_WIDTH} flex h-16 items-center justify-between gap-4`}>
         <div className="flex items-center gap-4 sm:gap-8 min-w-0">
           <Link href="/home" className="flex items-center gap-2 shrink-0">
             <Image src="/Wander Mind-icon.png" width={36} height={36} alt="WanderMind home" />
-            <span className="hidden sm:inline text-2xl font-bold text-[#652C15] font-['Forge_BC']">
+            <span className="hidden sm:inline text-2xl font-bold text-brand font-wordmark">
               WanderMind
             </span>
           </Link>
@@ -71,10 +71,10 @@ export default function AppHeader() {
                   key={href}
                   href={href}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition ${
+                  className={`whitespace-nowrap rounded-control px-3 py-2 text-sm font-medium transition ${
                     isActive
-                      ? 'bg-amber-50 text-[#652C15]'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-[#652C15]'
+                      ? 'bg-gold-soft text-brand'
+                      : 'text-ink-muted hover:bg-canvas hover:text-brand'
                   }`}
                 >
                   {label}
@@ -88,22 +88,22 @@ export default function AppHeader() {
           <button
             ref={menuButtonRef}
             onClick={() => setIsMenuOpen((open) => !open)}
-            className="flex items-center justify-center rounded-full p-1 hover:bg-slate-100"
+            className="flex items-center justify-center rounded-full p-1 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-brand"
             aria-label="Open profile menu"
             aria-expanded={isMenuOpen}
           >
             <Image src="/Profile-icon.png" width={36} height={36} alt="" className="rounded-full" />
           </button>
           {isMenuOpen && (
-            <div className="absolute right-0 z-40 mt-2 w-40 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
+            <div className="absolute right-0 z-40 mt-2 w-40 overflow-hidden rounded-control border border-line bg-surface shadow-popover">
               <button
-                className="w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+                className="w-full px-4 py-2 text-left text-sm text-ink hover:bg-canvas"
                 onClick={() => goTo('/profile')}
               >
                 Profile
               </button>
               <button
-                className="w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+                className="w-full px-4 py-2 text-left text-sm text-ink hover:bg-canvas"
                 onClick={handleLogout}
               >
                 Logout

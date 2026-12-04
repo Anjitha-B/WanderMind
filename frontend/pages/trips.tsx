@@ -122,7 +122,7 @@ export default function MyTrips() {
   if (loading) {
     return (
       <AppLayout>
-        <p role="status" className="py-20 text-center text-lg font-medium text-[#652C15]">
+        <p role="status" className="py-20 text-center text-lg font-medium text-brand">
           Loading your travel log...
         </p>
       </AppLayout>
@@ -134,9 +134,9 @@ export default function MyTrips() {
   return (
     <AppLayout>
       <div>
-        <div className="flex flex-wrap justify-between items-center gap-4 mb-8 border-b border-amber-100 pb-4">
-          <h1 className="text-3xl font-bold text-[#652C15] font-sans">My Saved Journeys</h1>
-          <span className="bg-amber-100 text-amber-900 text-xs font-semibold px-3 py-1 rounded-full">
+        <div className="flex flex-wrap justify-between items-center gap-4 mb-8 border-b border-line pb-4">
+          <h1 className="text-3xl font-bold text-brand">My Saved Journeys</h1>
+          <span className="bg-gold-soft text-gold-ink text-xs font-semibold px-3 py-1 rounded-full">
             {trips.length} {trips.length === 1 ? 'Trip' : 'Trips'} Logged
           </span>
         </div>
@@ -145,12 +145,9 @@ export default function MyTrips() {
         <StatusMessage status={status} className="mb-6" />
 
         {loadError ? null : trips.length === 0 ? (
-          <div className="text-center py-20 bg-white rounded-xl shadow-sm border border-amber-100">
-            <p className="text-gray-500 mb-4">You haven&apos;t saved any itineraries yet.</p>
-            <Link
-              href="/home"
-              className="px-5 py-2.5 bg-[#652C15] text-white rounded-md text-sm font-medium hover:bg-opacity-90 shadow transition"
-            >
+          <div className="card text-center py-20">
+            <p className="text-ink-muted mb-4">You haven&apos;t saved any itineraries yet.</p>
+            <Link href="/home" className="btn btn-primary">
               Plan a New Vacation
             </Link>
           </div>
@@ -162,16 +159,12 @@ export default function MyTrips() {
                 <div
                   key={trip.id}
                   onClick={() => selectTrip(trip)}
-                  className={`p-4 bg-white rounded-xl border cursor-pointer transition shadow-sm hover:shadow-md ${
-                    selectedTrip?.id === trip.id
-                      ? 'border-[#652C15] ring-1 ring-[#652C15]'
-                      : 'border-amber-100'
+                  className={`p-4 bg-surface rounded-card border cursor-pointer transition shadow-soft hover:shadow-card ${
+                    selectedTrip?.id === trip.id ? 'border-brand ring-1 ring-brand' : 'border-line'
                   }`}
                 >
-                  <h3 className="font-bold text-lg text-[#652C15] truncate">
-                    📍 {trip.destination}
-                  </h3>
-                  <p className="text-xs text-gray-500 mt-1">
+                  <h3 className="font-bold text-lg text-brand truncate">📍 {trip.destination}</h3>
+                  <p className="text-xs text-ink-muted mt-1">
                     🗓️ {format(new Date(trip.start_date), 'MMM d')} –{' '}
                     {format(new Date(trip.end_date), 'MMM d, yyyy')}
                   </p>
@@ -180,7 +173,7 @@ export default function MyTrips() {
                       {trip.interests.slice(0, 3).map((interest, index) => (
                         <span
                           key={index}
-                          className="bg-slate-100 text-gray-600 text-[10px] px-2 py-0.5 rounded-md"
+                          className="bg-gold-soft text-gold-ink text-xs px-2 py-0.5 rounded-full"
                         >
                           {interest}
                         </span>
@@ -194,13 +187,13 @@ export default function MyTrips() {
             {/* Trip details: view or edit */}
             <div className="lg:col-span-2">
               {selectedTrip ? (
-                <div className="bg-white p-6 rounded-2xl border border-amber-100 shadow-sm">
+                <div className="card p-6">
                   <div className="flex flex-wrap justify-between items-start mb-4 gap-4">
                     <div>
-                      <h2 className="text-2xl font-bold text-[#652C15] font-sans">
+                      <h2 className="text-2xl font-bold text-brand">
                         Adventure in {selectedTrip.destination}
                       </h2>
-                      <p className="text-sm text-gray-500 mt-1">
+                      <p className="text-sm text-ink-muted mt-1">
                         Dates: <strong>{selectedTrip.start_date}</strong> to{' '}
                         <strong>{selectedTrip.end_date}</strong>
                       </p>
@@ -212,14 +205,14 @@ export default function MyTrips() {
                           <button
                             onClick={saveEdit}
                             disabled={isSavingEdit}
-                            className="px-3 py-1.5 bg-[#652C15] text-white text-xs font-medium rounded-md hover:bg-opacity-90 transition disabled:opacity-50 flex items-center gap-1"
+                            className="btn btn-sm btn-primary"
                           >
                             {isSavingEdit ? 'Saving...' : '💾 Save Changes'}
                           </button>
                           <button
                             onClick={cancelEditing}
                             disabled={isSavingEdit}
-                            className="px-3 py-1.5 border border-gray-300 text-gray-600 text-xs font-medium rounded-md hover:bg-gray-50 transition"
+                            className="btn btn-sm btn-secondary"
                           >
                             Cancel
                           </button>
@@ -229,24 +222,21 @@ export default function MyTrips() {
                           <button
                             onClick={() => deleteTrip(selectedTrip.id)}
                             disabled={isDeleting}
-                            className="px-3 py-1.5 bg-red-600 text-white text-xs font-medium rounded-md hover:bg-red-700 transition disabled:opacity-50"
+                            className="btn btn-sm btn-danger"
                           >
                             {isDeleting ? 'Deleting...' : 'Confirm delete'}
                           </button>
                           <button
                             onClick={() => setIsConfirmingDelete(false)}
                             disabled={isDeleting}
-                            className="px-3 py-1.5 border border-gray-300 text-gray-600 text-xs font-medium rounded-md hover:bg-gray-50 transition"
+                            className="btn btn-sm btn-secondary"
                           >
                             Cancel
                           </button>
                         </>
                       ) : (
                         <>
-                          <button
-                            onClick={startEditing}
-                            className="px-3 py-1.5 border border-amber-300 text-[#652C15] text-xs font-medium rounded-md hover:bg-amber-50 transition flex items-center gap-1"
-                          >
+                          <button onClick={startEditing} className="btn btn-sm btn-secondary">
                             ✏️ Edit Trip
                           </button>
                           <button
@@ -254,7 +244,7 @@ export default function MyTrips() {
                               setIsConfirmingDelete(true);
                               setStatus(null);
                             }}
-                            className="px-3 py-1.5 border border-red-200 text-red-600 text-xs font-medium rounded-md hover:bg-red-50 transition flex items-center gap-1"
+                            className="btn btn-sm btn-danger-outline"
                           >
                             🗑️ Delete
                           </button>
@@ -264,19 +254,19 @@ export default function MyTrips() {
                   </div>
 
                   {isConfirmingDelete && (
-                    <p role="alert" className="text-sm text-red-700 mb-2">
+                    <p role="alert" className="text-sm text-danger mb-2">
                       This permanently deletes the itinerary. Confirm to continue.
                     </p>
                   )}
 
-                  <div className="space-y-6 mt-6 border-t border-slate-100 pt-6">
+                  <div className="space-y-6 mt-6 border-t border-line pt-6">
                     {shownItinerary.map((day, dayIndex) => (
                       <div
                         key={day.day || dayIndex}
-                        className="border-l-2 border-amber-200 pl-4 relative"
+                        className="border-l-2 border-gold pl-4 relative"
                       >
-                        <div className="absolute w-3 h-3 bg-[#652C15] rounded-full -left-[7px] top-1.5" />
-                        <h4 className="font-bold text-lg text-[#652C15] mb-3">Day {day.day}</h4>
+                        <div className="absolute w-3 h-3 bg-brand ring-2 ring-surface rounded-full -left-[7px] top-1.5" />
+                        <h4 className="font-bold text-lg text-brand mb-3">Day {day.day}</h4>
 
                         {isEditing ? (
                           <div className="space-y-2">
@@ -290,7 +280,7 @@ export default function MyTrips() {
                                       updateActivity(days, dayIndex, activityIndex, e.target.value),
                                     )
                                   }
-                                  className="w-full text-sm p-2 border border-slate-200 rounded-md focus:outline-none focus:border-[#652C15]"
+                                  className="field py-2"
                                 />
                                 <button
                                   onClick={() =>
@@ -299,7 +289,7 @@ export default function MyTrips() {
                                     )
                                   }
                                   title="Remove Activity"
-                                  className="text-red-500 hover:text-red-700 text-xs px-2 py-1 border border-red-100 rounded hover:bg-red-50"
+                                  className="btn btn-sm btn-danger-outline"
                                 >
                                   ✕
                                 </button>
@@ -309,15 +299,15 @@ export default function MyTrips() {
                               onClick={() =>
                                 setEditedItinerary((days) => addActivity(days, dayIndex))
                               }
-                              className="mt-2 text-xs font-medium text-amber-800 hover:underline flex items-center gap-1"
+                              className="mt-2 text-sm font-medium text-brand hover:underline flex items-center gap-1"
                             >
                               + Add Activity to Day {day.day}
                             </button>
                           </div>
                         ) : (
-                          <ul className="list-disc ml-4 space-y-1.5">
+                          <ul className="list-disc ml-4 space-y-1.5 marker:text-gold-ink">
                             {day.activities.map((activity, index) => (
-                              <li key={index} className="text-gray-700 text-sm">
+                              <li key={index} className="text-ink text-sm">
                                 {activity}
                               </li>
                             ))}
@@ -328,7 +318,7 @@ export default function MyTrips() {
                   </div>
                 </div>
               ) : (
-                <div className="min-h-[40vh] flex flex-col items-center justify-center bg-amber-50/40 rounded-2xl border border-dashed border-amber-200 p-8 text-center text-gray-400">
+                <div className="min-h-[40vh] flex flex-col items-center justify-center bg-surface rounded-card border border-dashed border-line-strong p-8 text-center text-ink-muted">
                   <span>🗺️</span>
                   <p className="text-sm mt-2">
                     Select an itinerary from the sidebar to view or edit full daily details.

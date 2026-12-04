@@ -85,19 +85,19 @@ export default function Home() {
 
   return (
     <AppLayout>
-      <h1 className="text-3xl font-bold mb-6 text-[#652C15] font-sans">
+      <h1 className="text-3xl font-bold mb-6 text-brand">
         Generate Your Personalized Travel Itinerary with Wander Mind
       </h1>
 
-      <div className="bg-white p-6 rounded shadow-md">
+      <div className="card p-6">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1.2fr)_auto] lg:items-end">
           <div>
-            <label htmlFor="destination" className="mb-1 block text-sm font-medium text-slate-700">
+            <label htmlFor="destination" className="field-label">
               Destination
             </label>
             <input
               id="destination"
-              className="w-full border px-3 py-2.5 rounded-md"
+              className="field"
               placeholder="Destination (e.g., Paris)"
               value={destination}
               onChange={(e) => setDestination(e.target.value)}
@@ -105,16 +105,16 @@ export default function Home() {
           </div>
 
           <div className="relative">
-            <span className="mb-1 block text-sm font-medium text-slate-700">Dates</span>
+            <span className="field-label">Dates</span>
             <div
-              className="border bg-white cursor-pointer text-gray-700 flex items-center hover:border-amber-400 transition px-3 py-2.5 rounded-md whitespace-nowrap overflow-hidden"
+              className="field cursor-pointer flex items-center hover:border-brand whitespace-nowrap overflow-hidden"
               onClick={() => setOpenCalendar((open) => !open)}
             >
               <span className="truncate">📅 {displayDates}</span>
             </div>
 
             {openCalendar && (
-              <div className="absolute left-0 top-full z-50 mt-2 p-2 bg-white border border-amber-100 rounded-xl shadow-xl max-w-[calc(100vw-2rem)] overflow-x-auto">
+              <div className="absolute left-0 top-full z-50 mt-2 overflow-hidden rounded-card border border-line bg-surface shadow-popover max-w-[calc(100vw-2rem)] overflow-x-auto">
                 <DateRange
                   editableDateInputs={true}
                   onChange={(ranges) => {
@@ -123,15 +123,13 @@ export default function Home() {
                   }}
                   moveRangeOnFirstSelection={false}
                   ranges={[dateRange]}
-                  rangeColors={['#652C15']}
+                  rangeColors={['var(--color-brand)']}
+                  color="var(--color-brand)"
                   // No trips in the past.
                   minDate={new Date()}
                 />
-                <div className="flex justify-end p-2 border-t border-gray-100 bg-gray-50 rounded-b-xl">
-                  <button
-                    className="px-4 py-1.5 bg-[#652C15] text-white text-sm rounded-md font-medium hover:opacity-90"
-                    onClick={() => setOpenCalendar(false)}
-                  >
+                <div className="flex justify-end p-3 border-t border-line bg-canvas">
+                  <button className="btn btn-primary btn-sm" onClick={() => setOpenCalendar(false)}>
                     Done
                   </button>
                 </div>
@@ -140,12 +138,12 @@ export default function Home() {
           </div>
 
           <div>
-            <label htmlFor="interests" className="mb-1 block text-sm font-medium text-slate-700">
+            <label htmlFor="interests" className="field-label">
               Interests
             </label>
             <input
               id="interests"
-              className="w-full border px-3 py-2.5 rounded-md"
+              className="field"
               placeholder="Interests (e.g. culture, food, adventure)"
               value={interests}
               onChange={(e) => setInterests(e.target.value)}
@@ -154,7 +152,7 @@ export default function Home() {
 
           <button
             onClick={generateItinerary}
-            className="bg-[#652C15] text-white px-4 py-2.5 rounded-md whitespace-nowrap disabled:opacity-50 md:col-span-2 lg:col-span-1"
+            className="btn btn-primary md:col-span-2 lg:col-span-1"
             disabled={!destination || isGenerating}
           >
             {isGenerating ? 'Generating...' : 'Generate Itinerary'}
@@ -162,7 +160,7 @@ export default function Home() {
         </div>
 
         {isGenerating && (
-          <p role="status" className="mt-4 text-sm text-slate-500 animate-pulse">
+          <p role="status" className="mt-4 text-sm text-ink-muted animate-pulse">
             Researching and writing your itinerary. This can take up to a minute.
           </p>
         )}
@@ -173,17 +171,13 @@ export default function Home() {
         <div className="mt-10">
           <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
             <div>
-              <h2 className="text-2xl font-semibold text-[#652C15] font-sans">
+              <h2 className="text-2xl font-semibold text-brand">
                 Trip to {generated.result.destination}
               </h2>
-              <p className="text-sm text-gray-500 mt-1">{describeDates(generated.request)}</p>
+              <p className="text-sm text-ink-muted mt-1">{describeDates(generated.request)}</p>
             </div>
 
-            <button
-              onClick={saveItinerary}
-              disabled={isSaving}
-              className="px-4 py-2 bg-[#652C15] text-white rounded-md text-sm font-medium hover:bg-opacity-90 shadow transition disabled:opacity-50"
-            >
+            <button onClick={saveItinerary} disabled={isSaving} className="btn btn-primary">
               {isSaving ? 'Saving...' : 'Save to My Trips'}
             </button>
           </div>
@@ -191,7 +185,7 @@ export default function Home() {
           {formChanged && (
             <p
               role="note"
-              className="p-3 rounded-xl mb-6 text-sm bg-amber-50 text-amber-900 border border-amber-200"
+              className="p-3 rounded-control mb-6 text-sm bg-gold-soft text-gold-ink border border-gold"
             >
               The form has changed since this itinerary was generated. It was made for{' '}
               {generated.request.destination}, {describeDates(generated.request)}, and saving keeps
@@ -202,9 +196,9 @@ export default function Home() {
           <StatusMessage status={saveStatus} className="mb-6" />
 
           {generated.result.itinerary.map((day) => (
-            <div key={day.day} className="bg-white p-4 rounded shadow mb-4">
-              <h3 className="text-xl font-bold mb-2">Day {day.day}</h3>
-              <ul className="list-disc ml-6">
+            <div key={day.day} className="card p-5 mb-4">
+              <h3 className="text-xl font-bold text-brand mb-2">Day {day.day}</h3>
+              <ul className="list-disc ml-6 space-y-1 text-ink marker:text-gold-ink">
                 {day.activities.map((activity, index) => (
                   <li key={index}>{activity}</li>
                 ))}
