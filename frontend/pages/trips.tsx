@@ -194,18 +194,20 @@ export default function MyTrips() {
             <div className="lg:col-span-2">
               {selectedTrip ? (
                 <div className="card p-6">
-                  <div className="flex flex-wrap justify-between items-start mb-4 gap-4">
+                  {/* On small screens the actions get their own row under the title. */}
+                  <div className="flex flex-col gap-4 mb-4 sm:flex-row sm:justify-between sm:items-start">
                     <div>
                       <h2 className="text-2xl font-bold text-brand">
                         Adventure in {selectedTrip.destination}
                       </h2>
                       <p className="text-sm text-ink-muted mt-1">
-                        Dates: <strong>{selectedTrip.start_date}</strong> to{' '}
-                        <strong>{selectedTrip.end_date}</strong>
+                        Dates:{' '}
+                        <strong className="whitespace-nowrap">{selectedTrip.start_date}</strong> to{' '}
+                        <strong className="whitespace-nowrap">{selectedTrip.end_date}</strong>
                       </p>
                     </div>
 
-                    <div className="flex gap-2 shrink-0">
+                    <div className="flex flex-wrap gap-2 shrink-0">
                       {isEditing ? (
                         <>
                           <button
