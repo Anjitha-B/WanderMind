@@ -108,7 +108,7 @@
     @apply border border-danger bg-surface text-danger not-disabled:hover:bg-danger-soft;
   }
   .field {
-    @apply w-full rounded-control border border-line-strong bg-surface px-3 py-2.5 text-sm text-ink transition-colors outline-none focus:border-brand focus:ring-2 focus:ring-gold;
+    @apply w-full rounded-control border border-line-strong bg-surface px-3 py-2.5 text-sm text-ink transition-colors focus:border-brand focus:outline-2 focus:outline-offset-2 focus:outline-brand;
   }
   .field-label {
     @apply mb-1 block text-sm font-medium text-ink;
