@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { format } from 'date-fns';
 import { Calendar, Map as MapIcon, MapPin, Pencil, Save, Trash2, X } from 'lucide-react';
 import AppLayout from '../components/AppLayout';
 import StatusMessage from '../components/StatusMessage';
 import type { DayPlan, Status, Trip, TripList, TripUpdate } from '../types/models';
 import { apiFetch, errorMessage } from '../utils/api';
 import { addActivity, removeActivity, updateActivity } from '../utils/itinerary';
+import { formatTripDates } from '../utils/trip';
 import { useRequireAuth } from '../utils/useRequireAuth';
 
 export default function MyTrips() {
@@ -172,10 +172,7 @@ export default function MyTrips() {
                   </span>
                   <span className="flex items-center gap-1.5 text-xs text-ink-muted mt-1">
                     <Calendar className="size-4 shrink-0" aria-hidden="true" />
-                    <span>
-                      {format(new Date(trip.start_date), 'MMM d')} –{' '}
-                      {format(new Date(trip.end_date), 'MMM d, yyyy')}
-                    </span>
+                    <span>{formatTripDates(trip.start_date, trip.end_date)}</span>
                   </span>
                   {trip.interests && trip.interests.length > 0 && (
                     <span className="flex flex-wrap gap-1 mt-3">

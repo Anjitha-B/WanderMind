@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import Image from 'next/image';
 import { Info } from 'lucide-react';
+import { parseISO } from 'date-fns';
 import AppLayout from '../components/AppLayout';
 import StatusMessage from '../components/StatusMessage';
 import type { ProfileFields, Status } from '../types/models';
@@ -14,7 +15,8 @@ const MAX_AGE_YEARS = 120;
 /** The message to show for a date of birth, or null when it is acceptable. */
 function dateOfBirthError(dateOfBirth: string): string | null {
   if (!dateOfBirth) return null;
-  const chosen = new Date(dateOfBirth);
+  // parseISO reads YYYY-MM-DD as a local day; new Date() would read UTC midnight.
+  const chosen = parseISO(dateOfBirth);
   const today = new Date();
   if (chosen > today) return 'Date of birth cannot be a future calendar date.';
 
