@@ -5,14 +5,24 @@ import time
 import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
+from jwt import PyJWKClient
+from jwt.algorithms import ECAlgorithm
 from jwt.exceptions import PyJWKClientConnectionError
 
-from app.core.auth import CurrentUser, JwksTokenVerifier
+from app.core import auth
+from app.core.auth import (
+    CurrentUser,
+    JwksTokenVerifier,
+    TokenRejectedError,
+    build_token_verifier,
+)
 from app.core.config import get_settings
 from tests.conftest import (
     ISSUER,
     OTHER_PRIVATE_KEY,
+    PRIVATE_KEY,
     TEST_KID,
+    USER_A,
     StaticJwksClient,
     make_token,
 )
@@ -124,6 +134,36 @@ def test_jwks_outage_is_503_not_401(app, client):
     )
     assert response.status_code == 503
     assert "internal-host" not in response.text
+
+
+def _jwk(private_key, kid: str) -> dict:
+    public = ECAlgorithm.to_jwk(private_key.public_key(), as_dict=True)
+    return {**public, "kid": kid, "alg": "ES256", "use": "sig"}
+
+
+def test_revoked_key_is_rejected_once_the_key_set_cache_expires(monkeypatch):
+    published = {"keys": [_jwk(PRIVATE_KEY, "key-a")]}
+
+    class PublishedJwksClient(PyJWKClient):
+        def fetch_data(self):
+            return published
+
+    clock = [time.monotonic()]
+    monkeypatch.setattr(time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(auth, "PyJWKClient", PublishedJwksClient)
+    settings = get_settings()
+    verifier = build_token_verifier(settings)  # the production cache settings
+
+    token_a = make_token(key=PRIVATE_KEY, kid="key-a")
+    assert verifier.verify(token_a) == USER_A
+
+    # Supabase rotates to key B, then revokes key A.
+    published = {"keys": [_jwk(OTHER_PRIVATE_KEY, "key-b")]}
+    clock[0] += settings.jwks_cache_seconds + 1
+
+    with pytest.raises(TokenRejectedError):
+        verifier.verify(token_a)
+    assert verifier.verify(make_token(key=OTHER_PRIVATE_KEY, kid="key-b")) == USER_A
 
 
 def test_token_never_appears_in_repr():
