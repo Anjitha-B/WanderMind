@@ -52,8 +52,9 @@ class JwksTokenVerifier:
 
     def verify(self, token: str) -> str:
         try:
-            # Checked before any key lookup so that forged headers cannot trigger
-            # JWKS refetches and `none`/HS256 tokens are refused outright.
+            # Checked before any key lookup so `none`/HS256 tokens are refused
+            # outright. A forged ES256 token with an unknown key ID still causes one
+            # extra JWKS fetch, at most one every 30 seconds per process.
             if jwt.get_unverified_header(token).get("alg") not in ALLOWED_ALGORITHMS:
                 raise TokenRejectedError
             signing_key = self._jwks_client.get_signing_key_from_jwt(token)
@@ -75,7 +76,9 @@ class JwksTokenVerifier:
 def build_token_verifier(settings: Settings) -> TokenVerifier:
     client = PyJWKClient(
         settings.jwks_url,
-        cache_keys=True,
+        # No per-key cache: it never expires, so a revoked key would be trusted
+        # until restart. The key set cache already holds the parsed keys.
+        cache_keys=False,
         cache_jwk_set=True,
         lifespan=settings.jwks_cache_seconds,
         timeout=settings.jwks_timeout_seconds,
